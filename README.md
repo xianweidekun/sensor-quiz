@@ -8,9 +8,12 @@
 - 13 章，另有 **56 条考点速记**
 - 手机优先：底部标签栏、大按钮、固定操作条、可"添加到主屏幕"
 
-## 直接访问
+## 在线地址
 
-部署后（GitHub Pages / Cloudflare Pages / 任意静态托管）打开根路径即可。
+- 站点：https://xianweidekun.github.io/sensor-quiz/
+- 仓库：https://github.com/xianweidekun/sensor-quiz
+
+（GitHub Pages 托管，纯静态。国内个别网络访问 `github.io` 可能慢，可换 Cloudflare Pages / 自己的域名。）
 
 手机浏览器打开后，用「添加到主屏幕」可以像 App 一样全屏使用（已带 manifest 与图标）。
 
