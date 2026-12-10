@@ -6,6 +6,7 @@
   var QS = BANK.questions;
   var META = BANK.meta;
   var CAPS = BANK.caps || [];
+  var FORMULAS = BANK.formulas || [];
   var BY_ID = {};
   QS.forEach(function (q) { BY_ID[q.id] = q; });
 
@@ -325,6 +326,9 @@
       '<button class="resume" data-action="caps" style="margin-top:0">' +
         '<span class="resume-title">📘 打开考点速记清单</span>' +
         '<span class="resume-meta">传感器定义、误差、应变片、热电偶、电感电容、压电、光电…</span></button>' +
+      '<button class="resume" data-action="formulas" style="margin-top:10px">' +
+        '<span class="resume-title">🧮 计算题公式速查</span>' +
+        '<span class="resume-meta">' + META.formulaCount + ' 条公式 · 按 13 章整理，标注对应例题</span></button>' +
 
       tabbar('home') +
       '<div class="footer-note">题目来源：《自动检测技术及应用（第3版）》习题、答案、解题过程。<br>' +
@@ -644,6 +648,33 @@
       '<div class="footer-note">摘自《2024 传感器技术及应用复习资料》<br><button data-action="home">返回首页</button></div></div>';
   }
 
+  /* ---------------- 公式速查 ---------------- */
+  function formulasView() {
+    var q = S.formulaQuery || '';
+    var html = FORMULAS.map(function (c) {
+      var items = c.items.filter(function (it) {
+        return !q || (it.f + it.n + it.ex).indexOf(q) >= 0;
+      });
+      if (!items.length) return '';
+      return '<div class="formula-ch"><h3>第' + c.ch + '章 · ' + esc(c.title) + '</h3>' +
+        items.map(function (it) {
+          return '<div class="formula-row">' +
+            '<div class="fml">' + esc(it.f) + '</div>' +
+            '<div class="fdesc">' + esc(it.n) + '</div>' +
+            '<div class="fex">例题 ' + esc(it.ex) + '</div>' +
+          '</div>';
+        }).join('') + '</div>';
+    }).join('');
+    var total = FORMULAS.reduce(function (a, c) { return a + c.items.length; }, 0);
+    return '<div class="shell shell--narrow">' + topbar() +
+      '<div class="section-head"><span class="section-title">计算题公式速查</span>' +
+      '<span class="section-hint">' + total + ' 条 · 覆盖 69 道计算题</span></div>' +
+      '<input class="input" id="formulaSearch" placeholder="搜公式 / 关键词，例如：灵敏度、光栅、分度表" value="' + esc(q) + '" />' +
+      '<div class="section"></div>' + html +
+      '<div class="footer-note">按《自动检测技术及应用（第3版）》计算题解题过程整理<br>' +
+      '<button data-action="home">返回首页</button>　·　<button data-action="caps">考点速记</button></div></div>';
+  }
+
   /* ---------------- 渲染 ---------------- */
   var app = document.getElementById('app');
 
@@ -661,6 +692,7 @@
       case '/exam': app.innerHTML = examView(); break;
       case '/summary': app.innerHTML = summaryView(); break;
       case '/caps': app.innerHTML = capsView(); break;
+      case '/formulas': app.innerHTML = formulasView(); break;
       default: app.innerHTML = homeView();
     }
     if (keep) requestAnimationFrame(function () { window.scrollTo(0, y); });
@@ -712,6 +744,7 @@
       case 'exam-submit': submitExam(false); break;
       case 'exam-quit': if (S.exam && confirm('退出后本次作答不计分，确定？')) { clearInterval(S.exam.timer); S.exam = null; go('#/home'); } break;
       case 'caps': go('#/caps'); break;
+      case 'formulas': go('#/formulas'); break;
       case 'retry-wrong': {
         var r = S.result; if (!r || !r.wrongIds.length) break;
         S.practice = { mode: 'wrong', key: '', qids: r.wrongIds.slice(), idx: 0, title: '错题重练', local: {}, startedAt: Date.now() };
@@ -735,6 +768,14 @@
   });
 
   document.addEventListener('input', function (ev) {
+    if (ev.target.id === 'formulaSearch') {
+      S.formulaQuery = ev.target.value;
+      var y0 = window.scrollY;
+      render();
+      var fi = document.getElementById('formulaSearch');
+      if (fi) { fi.focus(); fi.setSelectionRange(fi.value.length, fi.value.length); window.scrollTo(0, y0); }
+      return;
+    }
     if (ev.target.id === 'capsSearch') {
       S.capsQuery = ev.target.value;
       var y = window.scrollY;
