@@ -925,3 +925,22 @@ select.nice {
 .fg-A .formula-row { border-left: 3px solid #d98324; }
 .fg-B .formula-row { border-left: 3px solid #2b7a78; }
 .fg-C .formula-row { border-left: 3px solid #8a8f98; opacity: .82; }
+
+/* ---------- 分式排版 ---------- */
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: -0.45em;
+  text-align: center;
+  font-size: .92em;
+  line-height: 1.15;
+  margin: 0 3px;
+  position: relative;
+  top: -0.1em;
+}
+.frac .num {
+  padding: 0 4px;
+  border-bottom: 1.4px solid currentColor;
+}
+.frac .den { padding: 0 4px; }
+.fml { line-height: 2.1; }

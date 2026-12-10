@@ -96,6 +96,19 @@
   /* ---------------- 工具 ---------------- */
   var ESPN = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ESPN[c]; }); }
+  function mathHtml(str) {
+    var out = esc(str);
+    var re = /\\frac\{([^{}]*)\}\{([^{}]*)\}/g;
+    var prev;
+    do {
+      prev = out;
+      out = out.replace(re, function (m, a, b) {
+        return '<span class="frac"><span class="num">' + a + '</span><span class="den">' + b + '</span></span>';
+      });
+    } while (out !== prev);
+    return out;
+  }
+
   function imgSrc(f) {
     return (window.__IMGS && window.__IMGS[f]) || ('assets/img/' + f);
   }
@@ -664,7 +677,7 @@
         (c.note ? '<div class="fg-note">' + esc(c.note) + '</div>' : '') +
         items.map(function (it) {
           return '<div class="formula-row">' +
-            '<div class="fml">' + esc(it.f) + '</div>' +
+            '<div class="fml">' + mathHtml(it.f) + '</div>' +
             '<div class="fdesc">' + esc(it.n) + '</div>' +
             '<div class="fex">第' + it.ch + '章 · 例题 ' + esc(it.ex) + '</div>' +
           '</div>';
