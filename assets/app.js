@@ -651,27 +651,32 @@
   /* ---------------- 公式速查 ---------------- */
   function formulasView() {
     var q = S.formulaQuery || '';
+    var total = FORMULAS.reduce(function (a, c) { return a + c.items.length; }, 0);
     var html = FORMULAS.map(function (c) {
       var items = c.items.filter(function (it) {
         return !q || (it.f + it.n + it.ex).indexOf(q) >= 0;
       });
       if (!items.length) return '';
-      return '<div class="formula-ch"><h3>第' + c.ch + '章 · ' + esc(c.title) + '</h3>' +
+      return '<div class="fgroup fg-' + c.lv + '">' +
+        '<div class="fg-head"><span class="fg-badge">' + c.lv + '</span>' +
+          '<span class="fg-name">' + esc(c.name.replace(/^[SABC] 级 · /, '')) + '</span>' +
+          '<span class="fg-count">' + items.length + ' 条</span></div>' +
+        (c.note ? '<div class="fg-note">' + esc(c.note) + '</div>' : '') +
         items.map(function (it) {
           return '<div class="formula-row">' +
             '<div class="fml">' + esc(it.f) + '</div>' +
             '<div class="fdesc">' + esc(it.n) + '</div>' +
-            '<div class="fex">例题 ' + esc(it.ex) + '</div>' +
+            '<div class="fex">第' + it.ch + '章 · 例题 ' + esc(it.ex) + '</div>' +
           '</div>';
         }).join('') + '</div>';
     }).join('');
-    var total = FORMULAS.reduce(function (a, c) { return a + c.items.length; }, 0);
+
     return '<div class="shell shell--narrow">' + topbar() +
       '<div class="section-head"><span class="section-title">计算题公式速查</span>' +
-      '<span class="section-hint">' + total + ' 条 · 覆盖 69 道计算题</span></div>' +
+      '<span class="section-hint">' + total + ' 条 · 按重要度排序</span></div>' +
       '<input class="input" id="formulaSearch" placeholder="搜公式 / 关键词，例如：灵敏度、光栅、分度表" value="' + esc(q) + '" />' +
       '<div class="section"></div>' + html +
-      '<div class="footer-note">按《自动检测技术及应用（第3版）》计算题解题过程整理<br>' +
+      '<div class="footer-note">S 级先过一遍再往下看，时间紧就只背 S 级<br>' +
       '<button data-action="home">返回首页</button>　·　<button data-action="caps">考点速记</button></div></div>';
   }
 
